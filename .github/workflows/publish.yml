@@ -17,6 +17,7 @@ on:
       - 'tests/career-live-probe.php'
       - 'tests/career-sources-test.php'
       - 'tests/career-boards-test.php'
+      - 'patches/editorial_urls.py'
       - '.github/workflows/publish.yml'
 
 permissions:
@@ -104,6 +105,7 @@ jobs:
 
           # Add technical SEO, crawl discovery and agent-facing visibility assets.
           python3 patches/seo_visibility.py "$DEPLOY"
+          python3 patches/editorial_urls.py "$DEPLOY"
 
           printf '%s\n' "Frederick Samuel Author Website — automated production release V6.4" > "$DEPLOY/VERSION.txt"
 
@@ -232,7 +234,7 @@ jobs:
           if 'Sitemap: https://fredericksamuel.com/sitemap.xml' not in robots:
               raise SystemExit('robots.txt sitemap discovery missing')
           sitemap=open(os.path.join(root,'sitemap.xml'),encoding='utf-8').read()
-          expected_urls=2+len(books)
+          expected_urls=7+len(books)
           actual_urls=sitemap.count('<url>')
           if actual_urls != expected_urls:
               raise SystemExit(f'Sitemap expected {expected_urls} URLs, found {actual_urls}')
@@ -243,6 +245,7 @@ jobs:
           PY
 
       - name: Publish production branch
+        id: publish_production
         shell: bash
         run: |
           set -euo pipefail
@@ -274,4 +277,28 @@ jobs:
             sleep 8
           done
           echo "::error::HOSTINGER_READBACK_UNVERIFIED: revised private app not confirmed"
+          exit 1
+
+      - name: Verify live editorial URLs
+        if: always() && steps.publish_production.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            ok=1
+            for page in published novels hadal-cycle about contact; do
+              url="https://fredericksamuel.com/$page.html"
+              content="$(curl -fsSL --max-time 12 "$url?editorial_release=$GITHUB_RUN_ID" || true)"
+              if [[ "$content" != *"href=\"$url\""* || "$content" != *'class="home editorial-page"'* ]]; then ok=0; break; fi
+            done
+            if [[ "$ok" == 1 ]]; then
+              sitemap="$(curl -fsSL --max-time 12 "https://fredericksamuel.com/sitemap.xml?editorial_release=$GITHUB_RUN_ID" || true)"
+              for page in published novels hadal-cycle about contact; do
+                if [[ "$sitemap" != *"<loc>https://fredericksamuel.com/$page.html</loc>"* ]]; then ok=0; fi
+              done
+            fi
+            if [[ "$ok" == 1 ]]; then echo "EDITORIAL_LIVE_PASS: all five pages and sitemap confirmed"; exit 0; fi
+            sleep 8
+          done
+          echo "::error::EDITORIAL_LIVE_UNVERIFIED"
           exit 1
