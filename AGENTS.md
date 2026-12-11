@@ -16,3 +16,14 @@ Existing product-specific requirements remain binding. Historical execution inst
 ## Repository-specific requirements
 
 **Repository-specific preservation:** Preserve the current website and the separate production branch/publishing logic. No central NOEVA CORE dependency is to be introduced.
+
+## ED-51 — Progressive Preservation (owner-approved 11 December 2026)
+
+Binding under the Universal Engineering Principle and ED-50. Each change extends the maintained product without losing previously approved behavior. An explicit approved replacement supersedes its legacy behavior, not unrelated functionality.
+
+- Reconcile the candidate with the actual installed revision and approved pending changes; do not overwrite newer features, approved designs, translations, permissions or data with stale source.
+- Change the smallest coherent owned component and real dependencies. Keep independent products and releases; do not introduce a mandatory central runtime or competing implementation.
+- Update affected tests/fixtures alongside the feature; assert the new behavior and relevant existing behavior, including authorization and isolation. Repair obsolete expectations, not by masking failures. Unrelated assurance remains independent under ED-50.
+- Retire replaced implementations, routes and tests after the replacement works; preserve Git history and recovery. Serialize only conflicting writes, coalesce only proven cumulative pending revisions, refuse stale overwrites except deliberate scoped recovery, and reuse artifacts only with matching integrity and inputs.
+- Preserve verified recoverable code/config and customer data; never restore stale customer data to recover code. Verify actual installed revision and affected journeys, record evidence, and distinguish deployed from verified.
+- No additional gates, global mandatory tests, approvals, orchestration, frameworks or reporting systems. Use existing tools and publishers. Full maintained directive: https://github.com/MayaSamuel2026/noeva-systems-web/blob/main/docs/NOEVA_ENGINEERING_DIRECTIVES.md.
