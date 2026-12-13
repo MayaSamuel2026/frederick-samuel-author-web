@@ -18,14 +18,14 @@ on:
       - 'tests/career-sources-test.php'
       - 'tests/career-boards-test.php'
       - 'patches/editorial_urls.py'
-      - '.github/workflows/publish.yml'
 
 permissions:
   contents: write
 
 concurrency:
   group: frederick-samuel-production
-  cancel-in-progress: true
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   qualify-publish:
