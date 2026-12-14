@@ -74,6 +74,29 @@ function findIndexById(array $items,int $id): int { foreach($items as $i=>$x){ i
 $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path=trim((string)($_GET['path'] ?? ''),'/');
 $s=loadState($stateFile);
+
+if($method==='GET' && preg_match('#^projects/(\d+)/nli-manuscript/(en|de|fr|ru)$#',$path,$m)){
+  if((int)$m[1] !== (int)$s['project']['id']) respond(['error'=>'Project not found'],404);
+  $language=strtoupper($m[2]);$latest=[];
+  foreach($s['passages'] as $p){
+    if((int)($p['project_id']??0)!==(int)$s['project']['id']||strtoupper((string)($p['language']??''))!==$language) continue;
+    $chapter=(int)$p['chapter_id'];$scene=(int)($p['scene_id']??0);
+    $prior=$latest[$chapter][$scene]??null;
+    if(!$prior||(int)$p['revision']>(int)$prior['revision']) $latest[$chapter][$scene]=$p;
+  }
+  $chapters=[];
+  foreach($s['chapters'] as $ch){
+    $id=(int)$ch['id'];$rows=$latest[$id]??[];if(!$rows)continue;ksort($rows);
+    $text=[];$revision=[];$locked=false;$approved=true;
+    foreach($rows as $p){
+      $html=preg_replace('#</(?:p|div|h[1-6])\s*>|<br\s*/?>#i',"\n",(string)($p['content_html']??''));
+      $text[]=trim(html_entity_decode(strip_tags($html),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+      $revision[]=(string)$p['id'].':'.(string)$p['revision'];$locked=$locked||!empty($p['locked']);$approved=$approved&&!empty($p['approved']);
+    }
+    $chapters[]=['id'=>(string)$id,'revision'=>implode(',',$revision),'text'=>implode("\n\n",$text),'locked'=>$locked||!empty($ch['is_locked']),'approved'=>$approved,'title'=>$ch['title']];
+  }
+  respond(['schema'=>'NLI-BOOK-AUTHOR-SOURCE-1','project'=>(string)$s['project']['id'],'locale'=>$m[2],'chapters'=>$chapters,'source_written'=>false]);
+}
 ba_specialist_api($s,$stateFile,$method,$path,$dataDir);
 ba_authoring_api($s,$stateFile,$method,$path,$dataDir);
 ba_blueprint_api($s,$stateFile,$method,$path,$dataDir);

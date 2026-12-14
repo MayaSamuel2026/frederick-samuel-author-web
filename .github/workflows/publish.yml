@@ -18,6 +18,8 @@ on:
       - 'tests/career-sources-test.php'
       - 'tests/career-boards-test.php'
       - 'patches/editorial_urls.py'
+      - 'site/studio/api.php'
+      - 'site/studio/studio-authoring.js'
 
 permissions:
   contents: write

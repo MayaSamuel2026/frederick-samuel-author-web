@@ -1,3 +1,443 @@
+'use strict';
+// Generated from canonical NOEVA Language Intelligence; do not edit consumer copies.
+(function(root){const modules={"./profile.cjs":function(module,exports,require){
+'use strict';
+// NLI V2 Language DNA: pure configuration resolution, not an authorization or language-generation engine.
+const defaults=Object.freeze({
+  "VANTAGE": {
+    "tone": "commercial",
+    "precision": "high",
+    "warmth": "restrained",
+    "accessibility": "professional",
+    "expressiveness": "restrained",
+    "directness": "high"
+  },
+  "VIVENARO": {
+    "tone": "scientific",
+    "precision": "high",
+    "warmth": "warm",
+    "accessibility": "general",
+    "expressiveness": "restrained",
+    "directness": "balanced"
+  },
+  "WHISKAVIA": {
+    "tone": "sensory",
+    "precision": "high",
+    "warmth": "balanced",
+    "accessibility": "general",
+    "expressiveness": "high",
+    "directness": "balanced"
+  },
+  "BOOK_AUTHOR": {
+    "tone": "literary",
+    "precision": "high",
+    "warmth": "balanced",
+    "accessibility": "general",
+    "expressiveness": "high",
+    "directness": "balanced"
+  },
+  "ARALENO": {
+    "tone": "editorial",
+    "precision": "high",
+    "warmth": "warm",
+    "accessibility": "general",
+    "expressiveness": "high",
+    "directness": "balanced"
+  },
+  "TOGETHER": {
+    "tone": "professional",
+    "precision": "high",
+    "warmth": "balanced",
+    "accessibility": "general",
+    "expressiveness": "restrained",
+    "directness": "high"
+  }
+});
+const choices=Object.freeze({
+  "tone": [
+    "commercial",
+    "scientific",
+    "sensory",
+    "literary",
+    "editorial",
+    "professional"
+  ],
+  "precision": [
+    "high",
+    "balanced"
+  ],
+  "warmth": [
+    "restrained",
+    "balanced",
+    "warm"
+  ],
+  "accessibility": [
+    "general",
+    "professional",
+    "specialist"
+  ],
+  "expressiveness": [
+    "restrained",
+    "balanced",
+    "high"
+  ],
+  "directness": [
+    "restrained",
+    "balanced",
+    "high"
+  ]
+});
+function normalizeLocale(value){
+ if(typeof value!=="string"||!value.trim()) throw new TypeError("Language DNA requires a locale");
+ const locale=new Intl.Locale(value.replaceAll("_","-"));return locale.toString();
+}
+function resolveLanguageDNA({profileId,locale,overrides={},profileVersion="1",scope,protectedTerms=[]}={}){
+ if(typeof profileId!=="string"||!Object.hasOwn(defaults,profileId))throw new TypeError("Unknown Language DNA profile");
+ if(typeof profileVersion!=="string"||!profileVersion.trim())throw new TypeError("Invalid profile version");
+ if(!scope||!["application","tenant","project"].every(k=>Object.hasOwn(scope,k)&&typeof scope[k]==="string"&&scope[k].trim()))throw new TypeError("Explicit scoped context required; authorization belongs to trusted host");
+ if(!overrides||typeof overrides!=="object"||Array.isArray(overrides))throw new TypeError("Invalid profile overrides");
+ const style={...defaults[profileId]};
+ for(const [k,v] of Object.entries(overrides)){if(!Object.hasOwn(choices,k)||!choices[k].includes(v))throw new TypeError("Unsupported Language DNA preference: "+k);style[k]=v;}
+ if(!Array.isArray(protectedTerms)||protectedTerms.some(x=>typeof x!=="string"||!x.trim()))throw new TypeError("Invalid protected terms");
+ const canonicalLocale=normalizeLocale(locale);
+ return Object.freeze({schema:"NLI-LANGUAGE-DNA-1",profileId,profileVersion,locale:canonicalLocale,language:new Intl.Locale(canonicalLocale).language,scope:Object.freeze({application:scope.application,tenant:scope.tenant,project:scope.project}),style:Object.freeze(style),protectedTerms:Object.freeze([...new Set(protectedTerms)])});
+}
+module.exports=Object.freeze({resolveLanguageDNA,profileIds:Object.freeze(Object.keys(defaults))});
+
+},
+"./explanation.cjs":function(module,exports,require){
+'use strict';
+// F15/F16: curated native explanations; source facts and decisions stay with the caller.
+const {resolveLanguageDNA}=require('./profile.cjs');
+const labels={
+ en:{warm:'For a clearer understanding',balanced:'In context',restrained:'Explanation',overview:'Overview',detail:'Further detail',definitions:'Key terms',examples:'Illustrative examples',limitations:'Limitations'},
+ de:{warm:'Zur besseren Orientierung',balanced:'Im Zusammenhang',restrained:'Erläuterung',overview:'Überblick',detail:'Weitere Einzelheiten',definitions:'Wichtige Begriffe',examples:'Veranschaulichende Beispiele',limitations:'Einschränkungen'},
+ fr:{warm:'Pour mieux comprendre',balanced:'Mise en contexte',restrained:'Explication',overview:'Vue d’ensemble',detail:'Précisions',definitions:'Termes clés',examples:'Exemples illustratifs',limitations:'Limites'},
+ ru:{warm:'Для лучшего понимания',balanced:'В контексте',restrained:'Пояснение',overview:'Обзор',detail:'Подробнее',definitions:'Ключевые понятия',examples:'Иллюстративные примеры',limitations:'Ограничения'}
+};
+// Only explanatory definitions, not assessments, calculated figures or medical recommendations.
+const concepts={
+ target_attainment:{profiles:['VANTAGE'],terms:{
+ en:['Target attainment','How much of a stated target has been achieved, expressed as a proportion of that target.'],
+ de:['Zielerreichung','Der Anteil des vorgegebenen Ziels, der bereits erreicht wurde.'],
+ fr:['Taux de réalisation de l’objectif','La part de l’objectif fixé qui a été atteinte.'],
+ ru:["Выполнение цели","Доля установленной цели, которая уже достигнута."]}},
+ sales_shortfall:{profiles:['VANTAGE'],terms:{
+ en:['Sales shortfall','The amount by which recorded sales fall below the corresponding target.'],
+ de:['Umsatzlücke','Der Betrag, um den der erfasste Umsatz das zugehörige Ziel unterschreitet.'],
+ fr:['Écart de ventes','Le montant qui manque aux ventes enregistrées pour atteindre l’objectif correspondant.'],
+ ru:["Отставание по продажам","Сумма, на которую зарегистрированные продажи ниже соответствующей цели."]}},
+ association:{profiles:['VANTAGE','VIVENARO','WHISKAVIA','BOOK_AUTHOR','ARALENO','TOGETHER'],terms:{
+ en:['Association','A relationship observed between variables; it does not, by itself, establish cause and effect.'],
+ de:['Zusammenhang','Eine beobachtete Beziehung zwischen Größen; sie belegt für sich genommen keine Ursache und Wirkung.'],
+ fr:['Association','Un lien observé entre des variables ; à lui seul, il ne démontre pas de relation de cause à effet.'],
+ ru:["Взаимосвязь","Наблюдаемая связь между переменными, которая сама по себе не доказывает причинно-следственной зависимости."]}},
+ forecast:{profiles:['VANTAGE'],terms:{
+ en:['Forecast','An estimate of a future outcome, not a guarantee of what will happen.'],
+ de:['Prognose','Eine Schätzung einer zukünftigen Entwicklung, keine Garantie für deren Eintritt.'],
+ fr:['Prévision','Une estimation d’un résultat futur, et non une garantie de sa réalisation.'],
+ ru:["Прогноз","Оценка будущего результата, а не гарантия его достижения."]}},
+ personal_baseline:{profiles:['VIVENARO'],terms:{
+ en:['Personal baseline','A reference derived from an individual’s own measurements over time. It is not necessarily a clinical reference range.'],
+ de:['Persönlicher Ausgangswert','Eine Bezugsgröße aus den eigenen Messungen im Zeitverlauf. Sie ist nicht zwangsläufig ein klinischer Referenzbereich.'],
+ fr:['Valeur de référence personnelle','Un repère établi à partir des mesures d’une personne au fil du temps. Il ne correspond pas nécessairement à un intervalle de référence clinique.'],
+ ru:["Личный исходный уровень","Ориентир, полученный на основе собственных измерений человека за определённый период. Он не обязательно соответствует клиническому референсному диапазону."]}},
+ reference_range:{profiles:['VIVENARO'],terms:{
+ en:['Reference range','An interval used to contextualize a measurement. Interpretation depends on the measurement and its applicable reference method.'],
+ de:['Referenzbereich','Ein Wertebereich zur Einordnung eines Messergebnisses. Die Interpretation hängt von der Messgröße und der jeweils geltenden Referenzmethode ab.'],
+ fr:['Intervalle de référence','Un intervalle servant à situer une mesure. Son interprétation dépend de la mesure et de la méthode de référence applicable.'],
+ ru:["Референсный диапазон","Интервал для сопоставления результата измерения. Интерпретация зависит от показателя и применяемого метода."]}},
+ tasting_impression:{profiles:['WHISKAVIA'],terms:{
+ en:['Tasting impression','A sensory description recorded by a taster, rather than a verified fact about how the whisky was produced.'],
+ de:['Verkostungseindruck','Eine sensorische Beschreibung durch eine verkostende Person, kein belegter Fakt über die Herstellung des Whiskys.'],
+ fr:['Impression de dégustation','Une description sensorielle formulée par une personne qui déguste, et non un fait vérifié sur la production du whisky.'],
+ ru:["Дегустационное впечатление","Сенсорное описание, зафиксированное дегустатором, а не подтверждённый факт о производстве виски."]}},
+ narrative_perspective:{profiles:['BOOK_AUTHOR'],terms:{
+ en:['Narrative perspective','The viewpoint through which a story is told and information is presented to the reader.'],
+ de:['Erzählperspektive','Der Blickwinkel, aus dem eine Geschichte erzählt und dem Leser Wissen vermittelt wird.'],
+ fr:['Perspective narrative','Le point de vue à travers lequel une histoire est racontée et les informations sont présentées au lecteur.'],
+ ru:["Повествовательная перспектива","Точка зрения, через которую рассказывается история и читателю передаётся информация."]}}
+};
+const audiences=new Set(['general','professional','specialist']);
+const depths=new Set(['overview','detail']);
+function nonempty(x,k){if(typeof x!=='string'||!x.trim())throw new TypeError('Invalid '+k);return x;}
+function array(x,k){if(!Array.isArray(x))throw new TypeError('Invalid '+k);return x;}
+function local(value,language,k){
+ if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(value,language))throw new RangeError('Missing '+k+' in requested language');
+ return nonempty(value[language],k);
+}
+function explainMeaning({profile,context={},meaning}={}){
+ const dna=resolveLanguageDNA(profile),language=dna.language;
+ if(!Object.hasOwn(labels,language))return {schema:'NLI-EXPLANATION-1',status:'unsupported_language',language,text:null};
+ if(!context||typeof context!=='object'||Array.isArray(context))throw new TypeError('Invalid explanation context');
+ const audience=context.audience??dna.style.accessibility,depth=context.depth??'overview';
+ if(!audiences.has(audience)||!depths.has(depth))throw new RangeError('Unsupported audience or depth');
+ if(!meaning||typeof meaning!=='object'||Array.isArray(meaning))throw new TypeError('Explicit supplied meaning required');
+ const meaningId=nonempty(meaning.id,'meaning id');
+ const sourceId=nonempty(meaning.sourceId,'source id');
+ const evidenceRefs=[...new Set(array(meaning.evidenceRefs??[],'evidence references').map(v=>nonempty(v,'evidence reference')))];
+ const required=local(meaning.statement,language,'statement');
+ const limits=array(meaning.limitations??[],'limitations').map((v)=>local(v,language,'limitation'));
+ // Optional audience text is supplied by the host; it never replaces the authoritative statement.
+ const details=array(meaning.details??[],'details').filter(x=>{
+  if(!x||!Array.isArray(x.audiences)||!x.audiences.length||x.audiences.some(v=>!audiences.has(v)))throw new TypeError('Invalid detail audiences');
+  return x.audiences.includes(audience);
+ }).map(x=>local(x.text,language,'detail'));
+ const requested=[...new Set(array(meaning.conceptIds??[],'concept ids'))];
+ const definitions=requested.map(id=>{
+  if(typeof id!=='string'||!Object.hasOwn(concepts,id)||!concepts[id].profiles.includes(dna.profileId))throw new RangeError('Unsupported concept for profile');
+  const [term,definition]=concepts[id].terms[language];
+  return {id,term,definition,kind:'general_definition'};
+ });
+ const examples=array(meaning.examples??[],'examples').map(x=>{
+  if(!x||x.kind!=='illustrative')throw new TypeError('Examples must be explicitly illustrative');
+  return local(x.text,language,'example');
+ });
+ const l=labels[language],sections=[{kind:'overview',label:l.overview,text:required}];
+ if(depth==='detail'){
+  if(details.length)sections.push({kind:'detail',label:l.detail,text:details.join('\n')});
+  if(definitions.length)sections.push({kind:'definitions',label:l.definitions,text:definitions.map(x=>x.term+': '+x.definition).join('\n')});
+  if(examples.length)sections.push({kind:'examples',label:l.examples,text:examples.join('\n')});
+ }
+ if(limits.length)sections.push({kind:'limitations',label:l.limitations,text:limits.join('\n')});
+ const text=sections.map(x=>x.label+'\n'+x.text).join('\n\n');
+ const missingProtectedTerms=dna.protectedTerms.filter(term=>!text.includes(term));
+ return {schema:'NLI-EXPLANATION-1',status:missingProtectedTerms.length?'review_required':'complete',
+  meaningId,sourceId,evidenceRefs,language,locale:dna.locale,profileId:dna.profileId,profileVersion:dna.profileVersion,
+  audience,depth,heading:l[dna.style.warmth],sections,text,missingProtectedTerms,
+  method:'supplied_meaning_with_curated_definitions',semanticReview:'source_statement_and_limitations_preserved_verbatim',
+  limitations:['Audience-specific details and illustrative examples are supplied by the authorized host; their independent accuracy is not established.']};
+}
+module.exports=Object.freeze({explainMeaning});
+
+},
+"./editorial-core.cjs":function(module,exports,require){
+'use strict';
+// Deterministic editorial diagnostics. These checks do not establish semantic equivalence.
+function createEditorialTools(hash){
+ if(typeof hash!=='function')throw TypeError('Expected digest function');
+const requireText=(x,name)=>{if(typeof x!=='string')throw new TypeError(name+' must be text');return x;};
+const markerPatterns={
+ en:/\b(?:no|not|never|without|cannot|can't|can|could|may|might|must|should|will|would|unlikely|likely|possibly|estimated|approximately|uncertain|unconfirmed|confirmed|only|unless)\b/giu,
+ de:/\b(?:kein(?:e|en|em|er|es)?|nicht|nie|ohne|kann|können|könnte|könnten|muss|müssen|soll|sollte|wird|würde|wahrscheinlich|möglicherweise|geschätzt|etwa|ungefähr|unsicher|unbestätigt|bestätigt|nur)\b/giu,
+ fr:/\b(?:ne|n['’]|pas|jamais|sans|aucun(?:e|s|es)?|peut|peuvent|pourrait|doit|devrait|sera|serait|probablement|éventuellement|estimé(?:e|s|es)?|environ|incertain(?:e|s|es)?|confirmé(?:e|s|es)?|seulement)\b/giu,
+ ru:/(?<![\p{L}\p{M}])(?:не|нет|ни|никогда|без|нельзя|может|могут|могло|возможно|вероятно|должен|должна|должны|следует|предположительно|примерно|около|неопределённ\p{L}*|неподтверждённ\p{L}*|подтверждённ\p{L}*|только)(?![\p{L}\p{M}])/giu
+};
+function loc(value){const language=new Intl.Locale(value).language;if(!Object.hasOwn(markerPatterns,language))throw new RangeError('Unsupported diagnostic language');return language;}
+const quantity=/[+\-−]?(?:[$€£]\s*)?\d+(?:[.,:/\u00a0\u202f ]\d+)*(?:\s*(?:%|‰|[$€£]|[A-Z]{3}\b))?/gu;
+const occurrences=(s,re)=>Array.from(s.matchAll(re),m=>({value:m[0],start:m.index,end:m.index+m[0].length}));
+function terms(value){if(!Array.isArray(value)||value.some(x=>typeof x!=='string'||!x.trim()))throw new TypeError('Invalid protected expressions');return [...new Set(value)];}
+function exact(s,term){const out=[];let i=0;while((i=s.indexOf(term,i))!==-1){out.push({value:term,start:i,end:i+term.length});i+=term.length;}return out;}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const values=a=>a.map(x=>x.value);
+function compareText({source,candidate,locale='en',protectedTerms=[]}={}){
+ requireText(source,'source');requireText(candidate,'candidate');
+ const language=loc(locale),locked=terms(protectedTerms),findings=[];
+ const compare=(category,a,b,normalize=x=>x)=>{if(!same(values(a).map(normalize),values(b).map(normalize)))findings.push({category,severity:'warning',sourceSpans:a,candidateSpans:b,explanation:category==='quantity_changed'?'Numeric token sequence differs; verify units, dates and locale formatting.':'Protected language markers differ; review meaning and scope.'});};
+ compare('quantity_changed',occurrences(source,quantity),occurrences(candidate,quantity));
+ compare('modality_or_polarity_changed',occurrences(source,markerPatterns[language]),occurrences(candidate,markerPatterns[language]),x=>x.toLocaleLowerCase(language));
+ for(const term of locked){const a=exact(source,term),b=exact(candidate,term);if(a.length===0||a.length!==b.length)findings.push({category:a.length===0?'protected_term_missing_from_source':'protected_term_changed',severity:'warning',term,sourceSpans:a,candidateSpans:b,explanation:'Check the exact protected expression against the supplied source.'});}
+ return {schema:'NLI-TEXT-COMPARE-1',language,sourceHash:hash(source),candidateHash:hash(candidate),status:source===candidate&&!findings.length?'complete':'review_required',semanticEquivalence:source===candidate&&!findings.length?'identical_text':'not_established',checks:['exact_numeric_token_sequence','language_specific_marker_sequence','exact_protected_expression_counts'],findings};
+}
+// Conservative review-only language patterns; no automatic deletion or semantic claims.
+// Locale-specific spans avoid English-only diagnostics on German or French text.
+const editorialPatterns=Object.freeze({
+ en:{
+  formulaic_expression:/\b(?:it is important to note that|it goes without saying that|in today's fast-paced world|at the end of the day)\b/giu,
+  redundant_expression:/\b(?:in order to be able to|each and every|future plans ahead|past history|completely unanimous)\b/giu,
+  vague_intensifier:/\b(?:very significant|extremely important|truly remarkable|incredibly effective)\b/giu,
+  potential_jargon:/\b(?:leverage synergies|move the needle|low-hanging fruit|think outside the box)\b/giu
+ },
+ de:{
+  formulaic_expression:/(?<![\p{L}\p{M}])(?:es ist wichtig zu betonen,? dass|es versteht sich von selbst,? dass|in der heutigen schnelllebigen Welt|letzten Endes)(?![\p{L}\p{M}])/giu,
+  redundant_expression:/(?<![\p{L}\p{M}])(?:bereits schon|vollständig komplett|einzig und allein|im Voraus vorplanen)(?![\p{L}\p{M}])/giu,
+  vague_intensifier:/(?<![\p{L}\p{M}])(?:äußerst wichtig|unglaublich effektiv|wirklich bemerkenswert|überaus bedeutend)(?![\p{L}\p{M}])/giu,
+  potential_jargon:/(?<![\p{L}\p{M}])(?:Synergien heben|Quick Wins|Out of the Box denken|Mehrwert generieren)(?![\p{L}\p{M}])/giu
+ },
+ fr:{
+  formulaic_expression:/(?<![\p{L}\p{M}])(?:il est important de noter que|il va sans dire que|dans le monde en constante évolution|en fin de compte)(?![\p{L}\p{M}])/giu,
+  redundant_expression:/(?<![\p{L}\p{M}])(?:prévoir à l['’]avance|monter en haut|descendre en bas|répéter encore une fois)(?![\p{L}\p{M}])/giu,
+  vague_intensifier:/(?<![\p{L}\p{M}])(?:extrêmement important|véritablement remarquable|incroyablement efficace|tout à fait exceptionnel)(?![\p{L}\p{M}])/giu,
+  potential_jargon:/(?<![\p{L}\p{M}])(?:créer des synergies|sortir des sentiers battus|générer de la valeur ajoutée)(?![\p{L}\p{M}])/giu
+ },
+ ru:{
+  formulaic_expression:/(?<![\p{L}\p{M}])(?:важно отметить,? что|само собой разумеется,? что|в современном быстро меняющемся мире|в конечном итоге)(?![\p{L}\p{M}])/giu,
+  redundant_expression:/(?<![\p{L}\p{M}])(?:повторить снова|предварительно планировать заранее|подняться вверх|спуститься вниз|прошлая история)(?![\p{L}\p{M}])/giu,
+  vague_intensifier:/(?<![\p{L}\p{M}])(?:чрезвычайно важно|невероятно эффективно|поистине уникально)(?![\p{L}\p{M}])/giu,
+  potential_jargon:/(?<![\p{L}\p{M}])(?:создать синергию|мыслить вне рамок|добавленная ценность)(?![\p{L}\p{M}])/giu
+ }
+});
+const editorialMessages={
+ formulaic_expression:'Conventional expression; consider a more direct, context-specific opening if appropriate.',
+ redundant_expression:'Potentially redundant expression; review before shortening.',
+ vague_intensifier:'Check whether the emphasis is justified by the context or evidence.',
+ potential_jargon:'Potential jargon or cliché; consider the intended audience and register.',
+ repeated_clause_pattern:'An identical sentence recurs; confirm whether repetition is deliberate.',
+ sentence_density:'Long sentence with multiple clauses or punctuation breaks; review readability, not factual meaning.'
+};
+function critiqueText({source,locale='en',protectedTerms=[]}={}){
+ requireText(source,'source');const language=loc(locale),locked=terms(protectedTerms),findings=[];
+ const protectedRanges=locked.flatMap(term=>exact(source,term));
+ const add=(category,start,end,explanation)=>{if(!protectedRanges.some(p=>start<p.end&&end>p.start))findings.push({category,start,end,excerpt:source.slice(start,end),severity:'review',explanation});};
+ // Exact adjacent duplicate words; no automatic removal (intentional repetition is valid).
+ const words=occurrences(source,/\p{L}[\p{L}\p{M}’'-]*/gu);
+ for(let i=1;i<words.length;i++){const a=words[i-1],b=words[i];if(a.value.toLocaleLowerCase(language)===b.value.toLocaleLowerCase(language)&&/^\s+$/u.test(source.slice(a.end,b.start)))add('adjacent_word_repetition',a.start,b.end,'Repeated adjacent word; check whether repetition is intentional.');}
+ // Sentence segmentation is locale aware; repeated openings are a signal, not a quality score.
+ const seen=new Map();
+ for(const part of new Intl.Segmenter(language,{granularity:'sentence'}).segment(source)){
+   const opening=occurrences(part.segment,/\p{L}[\p{L}\p{M}’'-]*/gu).slice(0,3);
+   if(opening.length<3)continue;
+   const key=opening.map(w=>w.value.toLocaleLowerCase(language)).join(' ');
+   if(seen.has(key))add('repeated_sentence_opening',part.index+opening[0].start,part.index+opening[2].end,'This opening repeats an earlier sentence; consider variation if the meaning permits.');
+   else seen.set(key,part.index);
+ }
+ for(const [category,pattern] of Object.entries(editorialPatterns[language])){
+  for(const match of occurrences(source,pattern))add(category,match.start,match.end,editorialMessages[category]);
+ }
+ const sentenceKeys=new Set();
+ for(const part of new Intl.Segmenter(language,{granularity:'sentence'}).segment(source)){
+  const sentence=part.segment.trim();
+  const tokens=occurrences(sentence,/\p{L}[\p{L}\p{M}’'-]*/gu);
+  const start=part.index+part.segment.indexOf(sentence),end=start+sentence.length;
+  if(tokens.length>=6){
+   const key=sentence.normalize('NFC').replace(/\s+/gu,' ').toLocaleLowerCase(language);
+   if(sentenceKeys.has(key))add('repeated_clause_pattern',start,end,editorialMessages.repeated_clause_pattern);
+   sentenceKeys.add(key);
+  }
+  // An editorial signal, never a rejection threshold or a limit on text length.
+  if(tokens.length>=35&&(sentence.match(/[,;:—]/gu)||[]).length>=3)add('sentence_density',start,end,editorialMessages.sentence_density);
+ }
+ return {schema:'NLI-EDITORIAL-REVIEW-1',language,sourceHash:hash(source),status:findings.length?'review_required':'complete',coverage:{utf16Length:source.length,method:'deterministic_lexical_diagnostics'},findings};
+}
+function previewPatches({source,sourceHash,patches,locale='en',protectedTerms=[]}={}){
+ requireText(source,'source');if(hash(source)!==sourceHash)throw new Error('Stale source revision');
+ if(!Array.isArray(patches))throw new TypeError('Expected patches');
+ const locked=terms(protectedTerms),ranges=locked.flatMap(t=>exact(source,t));
+ const ordered=patches.map(p=>{
+   if(!p||!Number.isInteger(p.start)||!Number.isInteger(p.end)||p.start<0||p.end<p.start||p.end>source.length||typeof p.before!=='string'||typeof p.after!=='string'||source.slice(p.start,p.end)!==p.before)throw new Error('Invalid or stale patch span');
+   const split=i=>i>0&&i<source.length&&/[\uD800-\uDBFF]/.test(source[i-1])&&/[\uDC00-\uDFFF]/.test(source[i]);
+   if(split(p.start)||split(p.end))throw new Error('Patch splits Unicode surrogate pair');
+   if(ranges.some(r=>p.start<r.end&&p.end>r.start||p.start===p.end&&p.start>r.start&&p.start<r.end))throw new Error('Patch overlaps protected expression');
+   return {start:p.start,end:p.end,before:p.before,after:p.after};
+ }).sort((a,b)=>a.start-b.start||a.end-b.end);
+ let candidate='',cursor=0,previous=null;
+ for(const p of ordered){if(p.start<cursor||previous&&p.start===previous.start)throw new Error('Overlapping or ambiguous patches');candidate+=source.slice(cursor,p.start)+p.after;cursor=p.end;previous=p;}
+ candidate+=source.slice(cursor);
+ const fidelity=compareText({source,candidate,locale,protectedTerms:locked});
+ return {schema:'NLI-PATCH-PREVIEW-1',sourceHash,candidate,patches:ordered,status:fidelity.status,fidelity,applied:false};
+}
+// Native editorial candidates use only explicit, conservative lexical rules.
+// No factual rewriting, interpretation, summarization or automatic publication.
+function nativeEditorialPreview({source,sourceHash,locale='en',protectedTerms=[]}={}){
+ const review=critiqueText({source,locale,protectedTerms});
+ if(review.sourceHash!==sourceHash)throw Error('Stale source revision');
+ const language=review.language;
+ const substitutions={
+  en:{'in order to be able to':'to be able to','each and every':'each','future plans ahead':'future plans','past history':'history','completely unanimous':'unanimous'},
+  de:{'bereits schon':'bereits','vollständig komplett':'vollständig','einzig und allein':'allein','im voraus vorplanen':'vorplanen'},
+  fr:{'prévoir à l’avance':'prévoir',"prévoir à l'avance":'prévoir','monter en haut':'monter','descendre en bas':'descendre','répéter encore une fois':'répéter'},
+  ru:{'повторить снова':'повторить','предварительно планировать заранее':'планировать заранее','подняться вверх':'подняться','спуститься вниз':'спуститься','прошлая история':'история'}
+ }[language];
+ const patches=[];
+ for(const finding of review.findings){
+  let after;
+  if(finding.category==='adjacent_word_repetition'){
+   const parts=finding.excerpt.match(/\S+/gu)||[];
+   // Repeated negation/modal markers, names and quoted passages may be intentional.
+   if(parts.length!==2||parts[0].toLocaleLowerCase(language)!==parts[1].toLocaleLowerCase(language))continue;
+   if(!/^(?:the|a|an|of|to|and|der|die|das|ein|eine|und|le|la|les|un|une|de|et|и|в|на)$/iu.test(parts[0]))continue;
+   after=parts[0];
+  }else if(finding.category==='redundant_expression'){
+   const key=finding.excerpt.toLocaleLowerCase(language);
+   if(!Object.hasOwn(substitutions,key))continue;
+   after=substitutions[key];
+   if(/^\p{Lu}/u.test(finding.excerpt))after=after[0].toLocaleUpperCase(language)+after.slice(1);
+  }else continue;
+  if(after===finding.excerpt)continue;
+  patches.push({start:finding.start,end:finding.end,before:finding.excerpt,after});
+ }
+ patches.sort((a,b)=>a.start-b.start||a.end-b.end);
+ const selected=[];for(const p of patches)if(!selected.length||p.start>=selected[selected.length-1].end)selected.push(p);
+ const preview=previewPatches({source,sourceHash,patches:selected,locale,protectedTerms});
+ // If any protected number, expression, polarity or modality changes, keep the original.
+ if(preview.fidelity.findings.length)return previewPatches({source,sourceHash,patches:[],locale,protectedTerms});
+ return preview;
+}
+return Object.freeze({compareText,critiqueText,previewPatches,nativeEditorialPreview});
+}
+module.exports=Object.freeze({createEditorialTools});
+
+},
+"./browser-consumer.cjs":function(module,exports,require){
+'use strict';
+// Browser-local application adapter. All findings and narrative composition
+// are derived from the canonical NLI source. No network, source persistence,
+// API key or owner/consumer credentials. Host owns authorization and writing.
+const {createEditorialTools}=require('./editorial-core.cjs');
+const {explainMeaning}=require('./explanation.cjs');
+const {resolveLanguageDNA}=require('./profile.cjs');
+const languages=Object.freeze(['en','de','fr','ru']);
+async function sha(text){
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function withHashes(source,run){
+ // Core algorithms are synchronous. Resolve only the exact digests demanded
+ // by a pure replay, never substitute a placeholder revision identifier.
+ const known=new Map([[source,await sha(source)]]);
+ for(;;){
+  let pending;
+  const core=createEditorialTools(text=>{if(known.has(text))return known.get(text);pending=text;throw new Error('digest_required');});
+  try{return run(core,known.get(source));}
+  catch(e){if(pending===undefined)throw e;known.set(pending,await sha(pending));}
+ }
+}
+function context(input){
+ const dna=resolveLanguageDNA(input.profile);
+ if(!languages.includes(dna.language)||dna.profileId!==dna.scope.application)throw TypeError('Unsupported or mismatched application profile');
+ return dna;
+}
+async function refine(input){
+ const dna=context(input),source=input.source;
+ if(typeof source!=='string'||!source.trim())throw TypeError('Source text required');
+ const p={source,locale:dna.locale,protectedTerms:dna.protectedTerms};
+ const result=await withHashes(source,(core,sourceHash)=>core.nativeEditorialPreview({...p,sourceHash}));
+ return {...result,profileId:dna.profileId,language:dna.language,sourceWritten:false,actionAuthorized:false,publicationAuthorized:false};
+}
+async function critique(input){
+ const dna=context(input),source=input.source;
+ if(typeof source!=='string'||!source.trim())throw TypeError('Source text required');
+ return withHashes(source,core=>core.critiqueText({source,locale:dna.locale,protectedTerms:dna.protectedTerms}));
+}
+function compose(input){context(input);return {...explainMeaning(input),sourceWritten:false,actionAuthorized:false};}
+// Continuity diagnostics from the same canonical editorial engine, with
+// revision-bound chapter identities. Cross-document wording is a review signal.
+async function manuscript(input){
+ const dna=context(input);
+ if(!Array.isArray(input.chapters)||!input.chapters.length)throw TypeError('Chapters required');
+ const ids=new Set(),seen=new Map(),findings=[],chapters=[];
+ for(const ch of input.chapters){
+  if(typeof ch.id!=='string'||!ch.id||ids.has(ch.id)||typeof ch.revision!=='string'||!ch.revision||typeof ch.text!=='string')throw TypeError('Invalid chapter revision');
+  ids.add(ch.id);
+  const review=await withHashes(ch.text,core=>core.critiqueText({source:ch.text,locale:dna.locale,protectedTerms:dna.protectedTerms}));
+  const identity={id:ch.id,revision:ch.revision,sourceHash:review.sourceHash,locked:ch.locked===true||ch.approved===true};
+  chapters.push({...identity,findings:review.findings});
+  for(const sentence of new Intl.Segmenter(dna.language,{granularity:'sentence'}).segment(ch.text)){
+   const value=sentence.segment.trim(),tokens=value.match(/\p{L}[\p{L}\p{M}’'-]*/gu)||[];
+   if(tokens.length<6||dna.protectedTerms.some(t=>value.includes(t)))continue;
+   const key=tokens.map(t=>t.normalize('NFC').toLocaleLowerCase(dna.language)).join(' ');
+   const current={...identity,start:sentence.index+sentence.segment.indexOf(value),excerpt:value};
+   const earlier=seen.get(key);
+   if(earlier&&earlier.id!==ch.id)findings.push({category:'cross_chapter_repetition',source:current,related:earlier,qualification:'review_required'});
+   if(!earlier)seen.set(key,current);
+  }
+ }
+ return {schema:'NLI-LOCAL-MANUSCRIPT-1',language:dna.language,status:'review_required',chapters,findings,sourceWritten:false,actionAuthorized:false,limitations:'Supplied chapter wording only; story facts and chronology require canonical annotated manuscript review.'};
+}
+module.exports=Object.freeze({languages,refine,critique,compose,manuscript});
+
+}};const loaded={};function load(name){if(!Object.hasOwn(modules,name))throw Error('Unsupported module');if(!loaded[name]){const m={exports:{}};loaded[name]=m;modules[name](m,m.exports,load);}return loaded[name].exports;}root.NOEVALanguage=load('./browser-consumer.cjs');})(globalThis);
+
 (function(){
 'use strict';
 var PID=1,S={data:null,runs:[],run:null,tab:'author',poll:null};
@@ -17,14 +457,44 @@ function stageFor(key){return S.run&&S.run.stages?S.run.stages[key]:null}
 function engineRail(){var d=S.data||{},eng=d.engines||[];return '<div class="aw-k">10-engine state</div><div class="aw-engines" style="margin-top:10px">'+eng.map(function(e){var st=stageFor(e.key),status=st?st.status:'ready';return '<div class="aw-engine"><div class="aw-engine-top"><b>'+esc(e.name)+'</b><span class="aw-state '+esc(status)+'">'+esc(status)+'</span></div><div class="aw-small">'+esc(e.purpose)+'</div></div>'}).join('')+'</div>'}
 function chapterOptions(){var cs=(S.data&&S.data.chapters)||[];return cs.map(function(c){return '<option value="'+Number(c.id)+'">Chapter '+Number(c.chapter_no||c.id)+' · '+esc(c.title||'Untitled')+(c.is_locked?' · locked':'')+'</option>'}).join('')}
 function render(){if(!S.data)return;document.getElementById('awIns').innerHTML=engineRail();if(S.tab==='project')return projectView();if(S.tab==='graph')return graphView();authorView()}
-function authorView(){var main=document.getElementById('awMain'),run=S.run;main.innerHTML='<div class="aw-head"><div><h2>Write through the whole system</h2><p>Every draft begins with canon and context, passes through Literary Intelligence and Refinement, and enters the manuscript only after your approval.</p></div><button class="aw-btn" id="awRefresh">Refresh</button></div><div class="aw-grid"><section class="aw-card"><div class="aw-k">Chapter contract</div><h3>Start an authoring run</h3><div class="aw-field"><label>Chapter</label><select id="awChapter">'+chapterOptions()+'</select></div><div class="aw-field"><label>Target words</label><input id="awWords" type="number" min="500" max="10000" step="100" value="3000"></div><div class="aw-field"><label>Scene dynamics</label><select id="awMode"><option value="ordinary">Ordinary · book baseline</option><option value="building_tension">Building tension</option><option value="shock">Shock / climax</option><option value="aftermath">Aftermath</option><option value="reflection">Reflection</option></select></div><div class="aw-field"><label>Outline override · optional when Blueprint supplies it</label><textarea class="prose" id="awOutline" placeholder="Leave empty to use the active Book Blueprint chapter contract."></textarea></div><div class="aw-field"><label>Additional instructions</label><textarea id="awInstructions" placeholder="Specific constraints for this chapter only."></textarea></div><button class="aw-btn primary" id="awStart">Run all 10 engines → Draft</button></section><section class="aw-card"><div class="aw-k">Current run</div><h3>'+(run?'Run #'+Number(run.id)+' · Chapter '+Number(run.chapter_id):'No run selected')+'</h3><div id="awCurrent">'+currentRunHtml(run)+'</div></section></div><div class="aw-head" style="margin-top:22px"><div><h2 style="font-size:23px">Run history</h2><p>Generated drafts remain proposals until accepted.</p></div></div><div id="awRuns">'+runsHtml()+'</div>';document.getElementById('awRefresh').onclick=function(){load().catch(function(e){toast(e.message)})};document.getElementById('awStart').onclick=startRun;bindRunButtons()}
+
+function nliProfile(locale){return {profileId:'BOOK_AUTHOR',locale,scope:{application:'BOOK_AUTHOR',tenant:'local-owner',project:String(PID)},protectedTerms:[]};}
+function nliChapterReview(host){
+ var panel=document.createElement('section');panel.className='aw-card';panel.innerHTML='<h3>NOEVA Language Intelligence</h3><div class="aw-field"><label>Manuscript language</label><select><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="ru">Русский</option></select></div><button type="button" class="aw-btn">Review chapter continuity</button><div class="aw-small" role="status"></div><div class="aw-draft"></div>';
+ var locale=panel.querySelector('select'),button=panel.querySelector('button'),status=panel.querySelector('[role=status]'),result=panel.querySelector('.aw-draft');
+ button.onclick=async function(){button.disabled=true;result.replaceChildren();status.textContent='Reviewing the current source revisions…';var language=locale.value;try{
+ const source=await api('projects/'+PID+'/nli-manuscript/'+language);
+ if(!panel.isConnected||locale.value!==language)return;
+ if(!source.chapters.length){status.textContent='No chapters in this language.';return;}
+ const r=await globalThis.NOEVALanguage.manuscript({profile:nliProfile(language),chapters:source.chapters});
+ if(!panel.isConnected||locale.value!==language)return;
+ status.textContent=r.chapters.length+' chapters reviewed · '+r.findings.length+' cross-chapter wording matches · original revisions preserved';
+ for(const f of r.findings){var p=document.createElement('p');p.textContent='Chapter '+f.source.id+' / '+f.related.id+': '+f.source.excerpt;result.append(p);}
+ for(const c of r.chapters)for(const f of c.findings){var p=document.createElement('p');p.textContent='Chapter '+c.id+' · '+f.explanation+' '+f.excerpt;result.append(p);}
+ }catch(e){if(panel.isConnected)status.textContent='Language review unavailable: '+e.message;}finally{button.disabled=false;}};
+ locale.onchange=function(){status.textContent='';result.replaceChildren();};host.append(panel);
+}
+function nliDraftReview(box,source){
+ if(!source.trim())return;
+ var button=document.createElement('button');button.type='button';button.className='aw-btn';button.textContent='Review draft wording with NLI';
+ var result=document.createElement('div');result.className='aw-draft';result.setAttribute('role','status');
+ button.onclick=async function(){button.disabled=true;try{
+ const r=await globalThis.NOEVALanguage.refine({profile:nliProfile('en'),source});
+ if(!box.isConnected)return;
+ result.textContent=r.candidate===source?'No conservative wording change suggested.':r.candidate;
+ const note=document.createElement('p');note.textContent='Review candidate only. Existing author approval and manuscript revisions remain unchanged.';result.append(note);
+ }catch(e){result.textContent='Language review unavailable.';}finally{button.disabled=false;}};
+ box.append(button,result);
+}
+
+function authorView(){var main=document.getElementById('awMain'),run=S.run;main.innerHTML='<div class="aw-head"><div><h2>Write through the whole system</h2><p>Every draft begins with canon and context, passes through Literary Intelligence and Refinement, and enters the manuscript only after your approval.</p></div><button class="aw-btn" id="awRefresh">Refresh</button></div><div class="aw-grid"><section class="aw-card"><div class="aw-k">Chapter contract</div><h3>Start an authoring run</h3><div class="aw-field"><label>Chapter</label><select id="awChapter">'+chapterOptions()+'</select></div><div class="aw-field"><label>Target words</label><input id="awWords" type="number" min="500" max="10000" step="100" value="3000"></div><div class="aw-field"><label>Scene dynamics</label><select id="awMode"><option value="ordinary">Ordinary · book baseline</option><option value="building_tension">Building tension</option><option value="shock">Shock / climax</option><option value="aftermath">Aftermath</option><option value="reflection">Reflection</option></select></div><div class="aw-field"><label>Outline override · optional when Blueprint supplies it</label><textarea class="prose" id="awOutline" placeholder="Leave empty to use the active Book Blueprint chapter contract."></textarea></div><div class="aw-field"><label>Additional instructions</label><textarea id="awInstructions" placeholder="Specific constraints for this chapter only."></textarea></div><button class="aw-btn primary" id="awStart">Run all 10 engines → Draft</button></section><section class="aw-card"><div class="aw-k">Current run</div><h3>'+(run?'Run #'+Number(run.id)+' · Chapter '+Number(run.chapter_id):'No run selected')+'</h3><div id="awCurrent">'+currentRunHtml(run)+'</div></section></div><div class="aw-head" style="margin-top:22px"><div><h2 style="font-size:23px">Run history</h2><p>Generated drafts remain proposals until accepted.</p></div></div><div id="awRuns">'+runsHtml()+'</div>';document.getElementById('awRefresh').onclick=function(){load().catch(function(e){toast(e.message)})};document.getElementById('awStart').onclick=startRun;bindRunButtons();nliChapterReview(main)}
 function currentRunHtml(run){if(!run)return '<div class="aw-small">Create a run to assemble Character, Plot, Story, Chapter, Research and Catalogue context before prose generation.</div>';var st=run.status||'queued';var job=(S.runs||[]).find(function(r){return Number(r.id)===Number(run.id)})||run;var stages=run.stages||{},complete=Object.keys(stages).filter(function(k){return stages[k]&&stages[k].status==='complete'}).length;var h='<div class="aw-stats"><div class="aw-stat"><b>'+complete+'/10</b><span>engines complete</span></div><div class="aw-stat"><b>'+esc(st.replaceAll('_',' '))+'</b><span>run state</span></div><div class="aw-stat"><b>'+(run.generated_word_count?Number(run.generated_word_count).toLocaleString():'—')+'</b><span>generated words</span></div></div>';h+='<div class="aw-small">Authority chain: Series Canon → Book Blueprint → Chapter Contract → Story/Plot/Character context → Writing → Humanize → Refinement → Author approval → Self-improvement.</div>';if(st==='draft_ready')h+='<div class="aw-actions"><button class="aw-btn primary" data-awaccept="'+run.id+'">Accept into manuscript</button><button class="aw-btn danger" data-awreject="'+run.id+'">Reject draft</button><button class="aw-btn" data-awread="'+run.id+'">Read draft</button></div>';if(st==='accepted')h+='<div class="aw-card" style="margin-top:10px"><h4>Accepted</h4><div class="aw-small">Persisted as manuscript passage #'+Number(run.accepted_passage_id||0)+'. The chapter remains editable until separately approved/locked.</div></div>';if(st==='failed')h+='<div class="aw-small">The generation job failed without changing approved manuscript text.</div>';return h}
 function runsHtml(){if(!S.runs.length)return '<div class="aw-small">No authoring runs yet.</div>';return S.runs.slice().reverse().slice(0,20).map(function(r){return '<div class="aw-run '+(S.run&&Number(S.run.id)===Number(r.id)?'sel':'')+'" data-awrun="'+r.id+'"><h4>Run #'+r.id+' · Chapter '+r.chapter_id+' <span class="aw-pill">'+esc(String(r.status||'').replaceAll('_',' '))+'</span></h4><div class="aw-small">'+esc(r.created_at||'')+(r.generated_word_count?' · '+Number(r.generated_word_count).toLocaleString()+' words':'')+'</div></div>'}).join('')}
 function bindRunButtons(){document.querySelectorAll('[data-awrun]').forEach(function(el){el.onclick=function(){S.run=S.runs.find(function(r){return Number(r.id)===Number(el.dataset.awrun)});render()}});document.querySelectorAll('[data-awaccept]').forEach(function(b){b.onclick=function(){acceptRun(Number(b.dataset.awaccept))}});document.querySelectorAll('[data-awreject]').forEach(function(b){b.onclick=function(){rejectRun(Number(b.dataset.awreject))}});document.querySelectorAll('[data-awread]').forEach(function(b){b.onclick=function(){readRun(Number(b.dataset.awread))}})}
 async function startRun(){var b=document.getElementById('awStart'),body={chapter_id:Number(document.getElementById('awChapter').value),target_words:Number(document.getElementById('awWords').value),scene_mode:document.getElementById('awMode').value,outline:document.getElementById('awOutline').value.trim(),instructions:document.getElementById('awInstructions').value.trim()};b.disabled=true;b.textContent='Assembling engine contract…';try{var j=await api('projects/'+PID+'/authoring-runs',{method:'POST',body:body});S.run=j.run;toast('Ten-engine authoring run started');await load()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Run all 10 engines → Draft'}}
 async function acceptRun(id){if(!confirm('Accept this generated draft into the manuscript as a new editable revision?'))return;try{await api('authoring-runs/'+id+'/accept',{method:'POST',body:{}});toast('Draft accepted into manuscript');await load()}catch(e){toast(e.message)}}
 async function rejectRun(id){var reason=prompt('Optional reason for rejection. This is stored as learning evidence.','Draft does not yet meet author intent.');if(reason===null)return;try{await api('authoring-runs/'+id+'/reject',{method:'POST',body:{reason:reason}});toast('Draft rejected and learning event recorded');await load()}catch(e){toast(e.message)}}
-async function readRun(id){try{var j=await api('authoring-runs/'+id);var d=(j.write_job||{}).generated_draft||'';var m=document.getElementById('awMain');var box=document.createElement('div');box.className='aw-card';box.style.marginTop='14px';box.innerHTML='<div class="aw-head"><div><h2 style="font-size:23px">Draft · Run #'+id+'</h2><p>Proposal only. Nothing below is canonical until accepted.</p></div><button class="aw-btn" id="awCloseDraft">Close</button></div><div class="aw-draft">'+esc(d)+'</div>';m.insertBefore(box,m.children[1]||null);box.querySelector('#awCloseDraft').onclick=function(){box.remove()}}catch(e){toast(e.message)}}
+async function readRun(id){try{var j=await api('authoring-runs/'+id);var d=(j.write_job||{}).generated_draft||'';var m=document.getElementById('awMain');var box=document.createElement('div');box.className='aw-card';box.style.marginTop='14px';box.innerHTML='<div class="aw-head"><div><h2 style="font-size:23px">Draft · Run #'+id+'</h2><p>Proposal only. Nothing below is canonical until accepted.</p></div><button class="aw-btn" id="awCloseDraft">Close</button></div><div class="aw-draft">'+esc(d)+'</div>';m.insertBefore(box,m.children[1]||null);box.querySelector('#awCloseDraft').onclick=function(){box.remove()};nliDraftReview(box,d)}catch(e){toast(e.message)}}
 function projectView(){var p=S.data.profile||{},main=document.getElementById('awMain');main.innerHTML='<div class="aw-head"><div><h2>Project DNA</h2><p>The persistent book-level inputs shared by all ten engines.</p></div><button class="aw-btn primary" id="awSaveProfile">Save project DNA</button></div><div class="aw-grid"><section class="aw-card"><div class="aw-field"><label>Story concept</label><textarea id="awConcept">'+esc(p.story_concept||'')+'</textarea></div><div class="aw-field"><label>Setting</label><textarea id="awSetting">'+esc(p.setting||'')+'</textarea></div><div class="aw-field"><label>Themes · comma separated</label><input id="awThemes" value="'+esc((p.themes||[]).join(', '))+'"></div><div class="aw-field"><label>Genre</label><input id="awGenre" value="'+esc(p.genre||'')+'"></div><div class="aw-field"><label>Tone</label><input id="awTone" value="'+esc(p.tone||'')+'"></div><div class="aw-field"><label>Target novel length</label><input id="awTarget" type="number" min="10000" max="300000" step="1000" value="'+Number(p.target_length_words||80000)+'"></div></section><section class="aw-card"><div class="aw-field"><label>Style preferences</label><textarea id="awStyle">'+esc(p.style_preferences||'')+'</textarea></div><div class="aw-field"><label>Influence mix · one per line, Name — %</label><textarea id="awInfluences">'+esc((p.style_influences||[]).map(function(x){return (x.name||'')+(x.percent==null?'':' — '+x.percent+'%')}).join('\n'))+'</textarea></div><div class="aw-field"><label>Research requirements</label><textarea id="awResearch">'+esc(p.research_requirements||'')+'</textarea></div><div class="aw-field"><label>Revision preferences</label><textarea id="awRevision">'+esc(p.revision_preferences||'')+'</textarea></div><div class="aw-field"><label>Series canon</label><textarea id="awCanon">'+esc(p.series_canon||'')+'</textarea></div><div class="aw-grid"><div class="aw-field"><label>Prologue</label><select id="awPrologue">'+policyOptions(p.prologue_policy)+'</select></div><div class="aw-field"><label>Epilogue</label><select id="awEpilogue">'+policyOptions(p.epilogue_policy)+'</select></div></div></section></div>';document.getElementById('awSaveProfile').onclick=saveProfile}
 function policyOptions(v){return [['as_needed','As needed'],['required','Required'],['forbidden','Forbidden']].map(function(x){return '<option value="'+x[0]+'" '+(v===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')}
 function influenceLines(v){return String(v||'').split(/\n+/).map(function(line){line=line.trim();if(!line)return null;var m=line.match(/^(.*?)(?:\s*[—–:-]\s*|\s+)(\d+(?:\.\d+)?)\s*%?$/);return m?{name:m[1].trim(),percent:Number(m[2])}:{name:line,percent:null}}).filter(Boolean).slice(0,12)}
